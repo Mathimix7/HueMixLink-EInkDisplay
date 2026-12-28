@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}e-Ink Displays - HueMix-Link{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <div class="mb-6 sm:mb-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+            <div class="min-w-0">
+                <h1 class="text-2xl sm:text-4xl pb-1 font-bold bg-gradient-to-r from-red-600 to-rose-400 bg-clip-text text-transparent mb-0.5 sm:mb-1">
+                    e-Ink Displays
+                </h1>
+                <p class="text-sm sm:text-base text-gray-600">Manage paired 7.5&quot; 3-color e-Ink display devices</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <button onclick="refreshDisplays()" class="px-3.5 py-2 sm:px-4 text-sm sm:text-base bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors inline-flex items-center">
+                    <i class="fas fa-sync-alt mr-2"></i>Refresh
+                </button>
+                <a href="/" class="px-3.5 py-2 sm:px-4 text-sm sm:text-base bg-zinc-500 text-white rounded-lg hover:bg-zinc-600 transition-colors inline-flex items-center">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-lg p-4 sm:p-6 mb-6">
+        <h2 class="text-base sm:text-xl font-semibold text-gray-800 mb-4">
+            <i class="fas fa-tablet-screen-button mr-2 text-red-600"></i>Paired Displays
+        </h2>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">MAC Address</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Firmware</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">RSSI</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Seen</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="displays-table-body" class="bg-white divide-y divide-gray-200">
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Send Message Modal -->
+<div id="send-modal" class="hidden fixed z-50 inset-0 overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen px-4">
+        <div class="fixed inset-0 bg-gray-500 bg-opacity-75" onclick="closeSendModal()"></div>
+        <div class="relative bg-white rounded-xl shadow-xl max-w-lg w-full p-6 z-10">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                <i class="fas fa-paper-plane mr-2 text-red-600"></i>Push to e-Ink Display
+            </h3>
+            <input type="hidden" id="send-mac">
+            <div class="space-y-4">
+                <div>
+                    <label for="send-title" class="block text-sm font-medium text-gray-700">Header Title (max 32 chars)</label>
+                    <input type="text" id="send-title" maxlength="32" class="mt-1 block w-full border border-gray-300 rounded-md py-2 px-3">
+                </div>
+                <div>
+                    <label for="send-body" class="block text-sm font-medium text-gray-700">Message Body (max 140 chars)</label>
+                    <textarea id="send-body" maxlength="140" rows="3" class="mt-1 block w-full border border-gray-300 rounded-md py-2 px-3"></textarea>
+                </div>
+                <label class="inline-flex items-center gap-2 text-sm text-gray-700">
+                    <input type="checkbox" id="send-accent-red" class="rounded border-gray-300 text-red-600">
+                    Use Red Header Banner
+                </label>
+            </div>
+            <div class="mt-6 flex justify-end gap-2">
+                <button type="button" onclick="closeSendModal()" class="px-4 py-2 border border-gray-300 rounded-md text-sm text-gray-700 hover:bg-gray-50">Cancel</button>
+                <button type="button" onclick="submitSendMessage()" class="px-4 py-2 bg-red-600 text-white rounded-md text-sm font-medium hover:bg-red-700">Send</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Rename Modal -->
+<div id="rename-modal" class="hidden fixed z-50 inset-0 overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen px-4">
+        <div class="fixed inset-0 bg-gray-500 bg-opacity-75" onclick="closeRenameModal()"></div>
+        <div class="relative bg-white rounded-xl shadow-xl max-w-md w-full p-6 z-10">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Rename Display</h3>
+            <input type="hidden" id="rename-mac">
+            <input type="text" id="rename-name" class="block w-full border border-gray-300 rounded-md py-2 px-3">
+            <div class="mt-6 flex justify-end gap-2">
+                <button type="button" onclick="closeRenameModal()" class="px-4 py-2 border border-gray-300 rounded-md text-sm text-gray-700 hover:bg-gray-50">Cancel</button>
+                <button type="button" onclick="submitRename()" class="px-4 py-2 bg-red-600 text-white rounded-md text-sm font-medium hover:bg-red-700">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('eink_display.static', filename='js/eink_display.js') }}"></script>
+{% endblock %}

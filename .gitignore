@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*$py.class
+
+# PlatformIO & release artifacts
+.pio/
+esp-firmware/.pio/
+esp-firmware/release/
+esp-firmware/.dev_ota_state.json
+
+.vscode/
+.idea/
+*.log
+.DS_Store

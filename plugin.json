@@ -1,0 +1,40 @@
+{
+    "id": "eink_display",
+    "plugin_id": "d0bd5e60-4722-4c47-a7ff-000244a8be4d",
+    "module": "plugins.eink_display.plugin",
+    "enabled": true,
+    "version": "1.0.0",
+    "plugin_api_version": 1,
+    "devices": [
+        {
+            "device_type": 0,
+            "name": "e-Ink Display",
+            "type": "Display",
+            "icon": "\ud83d\uddbc\ufe0f"
+        }
+    ],
+    "ota": [
+        {
+            "device_type": 0,
+            "name": "eink_display",
+            "platform": "esp32"
+        }
+    ],
+    "options": {},
+    "metadata": {
+        "author": "Mathimix",
+        "license": "MIT"
+    },
+    "home_box": {
+        "name": "e-Ink Displays",
+        "description": "Manage 7.5\" e-Ink display devices",
+        "icon": "fa-tablet-screen-button",
+        "color": "#dc2626",
+        "link": "/plugins/eink"
+    },
+    "device_capabilities": {
+        "rename_endpoint": "/plugins/eink/api/displays/{device_id}/rename",
+        "delete_endpoint": "/plugins/eink/api/displays/{device_id}",
+        "configure_endpoint": "/plugins/eink"
+    }
+}
