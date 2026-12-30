@@ -3,7 +3,7 @@
     "plugin_id": "d0bd5e60-4722-4c47-a7ff-000244a8be4d",
     "module": "plugins.eink_display.plugin",
     "enabled": true,
-    "version": "1.1.0",
+    "version": "1.1.1",
     "plugin_api_version": 1,
     "devices": [
         {

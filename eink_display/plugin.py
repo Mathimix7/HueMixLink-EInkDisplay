@@ -529,10 +529,28 @@ class EinkDisplayPlugin:
         except Exception:
             pass
 
-        # 3. Device OTA updates (compare local paired devices against available_firmwares)
+        # 3. Device OTA updates (match servers.blueprints.ota.get_devices_with_versions exactly)
         try:
             checked = 0
             pending = 0
+
+            try:
+                from servers.blueprints.ota import _is_serial_gateway as _core_is_serial_gw
+            except Exception:
+                _core_is_serial_gw = None
+
+            def _is_serial_gw(gw: dict[str, Any]) -> bool:
+                if _core_is_serial_gw is not None:
+                    try:
+                        return bool(_core_is_serial_gw(gw))
+                    except Exception:
+                        pass
+                return bool(
+                    gw.get('is_serial')
+                    or gw.get('is_serial_host')
+                    or str(gw.get('connection_type') or '').lower() == 'serial'
+                    or str(gw.get('transport') or '').lower() == 'serial'
+                )
 
             def _find_fw(base_key: str, plat: str = 'esp32') -> dict[str, Any] | None:
                 p = (plat or 'esp32').lower()
@@ -551,8 +569,22 @@ class EinkDisplayPlugin:
                 if _parse_version_tuple(avail_ver) > _parse_version_tuple(ver_str):
                     pending += 1
 
+            gws = self._read_data_list('gateways.json')
+            gateway_wifi_macs = {str(gw.get('mac_address') or '').upper() for gw in gws if gw.get('mac_address')}
+
+            for gw in gws:
+                is_serial = _is_serial_gw(gw)
+                if not is_serial and gw.get('version_net'):
+                    _check_dev(str(gw.get('version_net')), available_firmwares.get('gateway_net'))
+                if gw.get('radio_mac') or gw.get('version_radio'):
+                    gw_fw = available_firmwares.get('gateway_radio_python') if is_serial else available_firmwares.get('gateway_radio')
+                    _check_dev(str(gw.get('version_radio') or '0.0.0'), gw_fw or available_firmwares.get('gateway_radio'))
+
             for b in self._read_data_list('buttons.json'):
-                is_rem = str(b.get('type', '')).lower() == 'remote' or int(b.get('button_count', 1) or 1) > 1
+                b_mac = str(b.get('mac_address') or '').upper()
+                if b_mac and b_mac in gateway_wifi_macs:
+                    continue
+                is_rem = str(b.get('type', '')).lower() == 'remote' or int(b.get('button_count', 1) or 1) > 1 or int(b.get('device_type', 0) or 0) == 2
                 plat = str(b.get('platform') or 'esp32').lower()
                 base = 'remote' if is_rem else 'button'
                 _check_dev(str(b.get('version') or '0.0.0'), _find_fw(base, plat))
@@ -567,19 +599,21 @@ class EinkDisplayPlugin:
                 plat = str(dice.get('platform') or 'esp32').lower()
                 _check_dev(str(dice.get('version') or '0.0.0'), _find_fw('d12_dice', plat))
             for l in self._read_data_list('lightstrips.json'):
-                model = str(l.get('model') or '1')
+                model = str(l.get('model_id') or l.get('model') or '1')
                 fw = available_firmwares.get(f'lightstrip_model{model}') or _find_fw('lightstrip', str(l.get('platform') or 'esp32'))
                 _check_dev(str(l.get('version') or '0.0.0'), fw)
-            for gw in self._read_data_list('gateways.json'):
-                if gw.get('version_net'):
-                    _check_dev(str(gw.get('version_net')), available_firmwares.get('gateway_net'))
-                if gw.get('version_radio'):
-                    gw_fw = available_firmwares.get('gateway_radio_python') if gw.get('is_serial_host') else available_firmwares.get('gateway_radio')
-                    _check_dev(str(gw.get('version_radio')), gw_fw or available_firmwares.get('gateway_radio'))
 
-            plugin_fw_key = f'plugin_{self._plugin_uuid}_devtype_{EINK_DISPLAY_DEVICE_TYPE}' if self._plugin_uuid else ''
-            for disp in self._load_displays():
-                _check_dev(str(disp.get('version') or '0.0.0'), available_firmwares.get(plugin_fw_key))
+            pm = self._get_service('plugin_manager')
+            if pm is not None and hasattr(pm, 'collect_plugin_ota_devices'):
+                for pd in (pm.collect_plugin_ota_devices() or []):
+                    pid = str(pd.get('plugin_id') or '').strip()
+                    dtype = pd.get('device_type', 0)
+                    pkey = f'plugin_{pid}_devtype_{dtype}'
+                    _check_dev(str(pd.get('version') or '0.0.0'), available_firmwares.get(pkey))
+            else:
+                plugin_fw_key = f'plugin_{self._plugin_uuid}_devtype_{EINK_DISPLAY_DEVICE_TYPE}' if self._plugin_uuid else ''
+                for disp in self._load_displays():
+                    _check_dev(str(disp.get('version') or '0.0.0'), available_firmwares.get(plugin_fw_key))
 
             device_ota_count = pending
             if pending == 1:
