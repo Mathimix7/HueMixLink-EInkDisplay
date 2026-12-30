@@ -2,75 +2,86 @@
 {% block title %}e-Ink Displays - HueMix-Link{% endblock %}
 
 {% block content %}
+<!-- Toast Notification (matches HueMix-Link device pages) -->
+<div id="toast-notification" class="hidden fixed top-3 left-3 right-3 sm:left-auto sm:top-4 sm:right-4 z-50 sm:max-w-md">
+    <div id="toast-container" class="rounded-lg shadow-2xl border-l-4 border-green-500 p-4 flex items-start space-x-3 transform transition-all duration-300 ease-out bg-green-50 translate-x-full opacity-0">
+        <div class="flex-shrink-0">
+            <i id="toast-icon" class="fas fa-check-circle text-2xl text-green-600"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+            <p id="toast-title" class="text-sm font-semibold text-gray-900"></p>
+            <p id="toast-message" class="text-sm text-gray-700 mt-1 break-words"></p>
+        </div>
+        <button onclick="hideToast()" class="flex-shrink-0 inline-flex items-center text-gray-400 hover:text-gray-600 transition-colors">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+</div>
+
 <div class="max-w-7xl mx-auto">
+    <!-- Page Header -->
     <div class="mb-6 sm:mb-8">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
             <div class="min-w-0">
-                <h1 class="text-2xl sm:text-4xl pb-1 font-bold bg-gradient-to-r from-red-600 to-rose-400 bg-clip-text text-transparent mb-0.5 sm:mb-1">
-                    e-Ink Displays
+                <h1 class="text-2xl sm:text-3xl md:text-4xl pb-1 font-bold bg-gradient-to-r from-red-600 to-rose-400 bg-clip-text text-transparent mb-0.5 sm:mb-1">
+                    e-Ink Display Configuration
                 </h1>
-                <p class="text-sm sm:text-base text-gray-600">Manage paired 7.5&quot; 3-color e-Ink display devices</p>
+                <p class="text-sm sm:text-base text-gray-600">Configure refresh schedules, alert thresholds, and preview your e-Ink displays</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                <button onclick="refreshDisplays()" class="px-3.5 py-2 sm:px-4 text-sm sm:text-base bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors inline-flex items-center">
-                    <i class="fas fa-sync-alt mr-2"></i>Refresh
-                </button>
-                <a href="/" class="px-3.5 py-2 sm:px-4 text-sm sm:text-base bg-zinc-500 text-white rounded-lg hover:bg-zinc-600 transition-colors inline-flex items-center">
-                    <i class="fas fa-arrow-left mr-2"></i>Back to Home
-                </a>
-            </div>
+            <a href="/" class="self-start sm:self-auto shrink-0 px-3.5 py-2 sm:px-4 text-sm sm:text-base bg-zinc-500 text-white rounded-lg hover:bg-zinc-600 transition-colors inline-flex items-center">
+                <i class="fas fa-arrow-left mr-2"></i>Back to Home
+            </a>
         </div>
     </div>
 
+    <!-- Available e-Ink Displays Card (matches Door / Motion Sensor tables) -->
     <div class="bg-white rounded-2xl shadow-lg p-4 sm:p-6 mb-6">
-        <h2 class="text-base sm:text-xl font-semibold text-gray-800 mb-4">
-            <i class="fas fa-tablet-screen-button mr-2 text-red-600"></i>Paired Displays
-        </h2>
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-6">
+            <h2 class="text-lg sm:text-xl font-semibold text-gray-800">
+                <i class="fas fa-tablet-screen-button mr-2 text-red-600"></i>Available e-Ink Displays
+            </h2>
+            <button onclick="refreshAll(true)" class="px-3.5 py-2 sm:px-4 text-sm sm:text-base bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
+                <i id="refresh-icon" class="fas fa-sync-alt mr-2 transition-transform duration-500"></i>Refresh
+            </button>
+        </div>
+
+        <div class="overflow-x-auto -mx-4 sm:mx-0 responsive-table-wrap">
+            <table class="min-w-full divide-y divide-gray-200 responsive-table">
                 <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">MAC Address</th>
-                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Firmware</th>
-                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">RSSI</th>
-                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Seen</th>
-                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Display Name</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">MAC Address</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Battery</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Schedule</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Last Seen</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Actions</th>
                     </tr>
                 </thead>
                 <tbody id="displays-table-body" class="bg-white divide-y divide-gray-200">
+                    <tr>
+                        <td colspan="6" class="px-6 py-8 text-center text-gray-500">
+                            <div class="space-y-2">
+                                <div class="h-4 w-48 mx-auto skeleton"></div>
+                                <div class="h-4 w-56 mx-auto skeleton"></div>
+                            </div>
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>
     </div>
-</div>
 
-<!-- Send Message Modal -->
-<div id="send-modal" class="hidden fixed z-50 inset-0 overflow-y-auto">
-    <div class="flex items-center justify-center min-h-screen px-4">
-        <div class="fixed inset-0 bg-gray-500 bg-opacity-75" onclick="closeSendModal()"></div>
-        <div class="relative bg-white rounded-xl shadow-xl max-w-lg w-full p-6 z-10">
-            <h3 class="text-lg font-semibold text-gray-900 mb-4">
-                <i class="fas fa-paper-plane mr-2 text-red-600"></i>Push to e-Ink Display
-            </h3>
-            <input type="hidden" id="send-mac">
-            <div class="space-y-4">
-                <div>
-                    <label for="send-title" class="block text-sm font-medium text-gray-700">Header Title (max 32 chars)</label>
-                    <input type="text" id="send-title" maxlength="32" class="mt-1 block w-full border border-gray-300 rounded-md py-2 px-3">
-                </div>
-                <div>
-                    <label for="send-body" class="block text-sm font-medium text-gray-700">Message Body (max 140 chars)</label>
-                    <textarea id="send-body" maxlength="140" rows="3" class="mt-1 block w-full border border-gray-300 rounded-md py-2 px-3"></textarea>
-                </div>
-                <label class="inline-flex items-center gap-2 text-sm text-gray-700">
-                    <input type="checkbox" id="send-accent-red" class="rounded border-gray-300 text-red-600">
-                    Use Red Header Banner
-                </label>
-            </div>
-            <div class="mt-6 flex justify-end gap-2">
-                <button type="button" onclick="closeSendModal()" class="px-4 py-2 border border-gray-300 rounded-md text-sm text-gray-700 hover:bg-gray-50">Cancel</button>
-                <button type="button" onclick="submitSendMessage()" class="px-4 py-2 bg-red-600 text-white rounded-md text-sm font-medium hover:bg-red-700">Send</button>
+    <!-- Live 800x480 e-Ink Preview -->
+    <div class="bg-white rounded-2xl shadow-lg p-4 sm:p-6 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="text-lg sm:text-xl font-semibold text-gray-800">
+                <i class="fas fa-eye mr-2 text-red-600"></i>Live Dashboard Preview (800&times;480)
+            </h2>
+            <span id="preview-meta" class="text-xs font-mono text-gray-500">Loading...</span>
+        </div>
+        <div class="bg-zinc-900 p-3 rounded-xl max-w-3xl mx-auto shadow-inner">
+            <div id="epd-preview-container" class="w-full bg-white rounded overflow-hidden" style="aspect-ratio: 800 / 480;">
+                <div id="epd-preview-canvas" style="width: 800px; height: 480px; transform-origin: top left; background: #fff; color: #111; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; display: flex; flex-direction: column;"></div>
             </div>
         </div>
     </div>
@@ -78,15 +89,113 @@
 
 <!-- Rename Modal -->
 <div id="rename-modal" class="hidden fixed z-50 inset-0 overflow-y-auto">
-    <div class="flex items-center justify-center min-h-screen px-4">
-        <div class="fixed inset-0 bg-gray-500 bg-opacity-75" onclick="closeRenameModal()"></div>
-        <div class="relative bg-white rounded-xl shadow-xl max-w-md w-full p-6 z-10">
-            <h3 class="text-lg font-semibold text-gray-900 mb-4">Rename Display</h3>
-            <input type="hidden" id="rename-mac">
-            <input type="text" id="rename-name" class="block w-full border border-gray-300 rounded-md py-2 px-3">
-            <div class="mt-6 flex justify-end gap-2">
-                <button type="button" onclick="closeRenameModal()" class="px-4 py-2 border border-gray-300 rounded-md text-sm text-gray-700 hover:bg-gray-50">Cancel</button>
-                <button type="button" onclick="submitRename()" class="px-4 py-2 bg-red-600 text-white rounded-md text-sm font-medium hover:bg-red-700">Save</button>
+    <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" onclick="closeRenameModal()"></div>
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
+        <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all w-full sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
+                    <i class="fas fa-edit mr-2 text-red-600"></i>Rename e-Ink Display
+                </h3>
+                <input type="hidden" id="rename-mac">
+                <div class="mt-2">
+                    <label for="rename-name" class="block text-sm font-medium text-gray-700">Display Name</label>
+                    <input type="text" id="rename-name" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-red-500 focus:border-red-500">
+                </div>
+            </div>
+            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                <button type="button" onclick="submitRename()" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-sm font-medium text-white hover:bg-red-700 focus:outline-none sm:ml-3 sm:w-auto">
+                    Save
+                </button>
+                <button type="button" onclick="closeRenameModal()" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Configure Modal -->
+<div id="settings-modal" class="hidden fixed z-50 inset-0 overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" onclick="closeSettingsModal()"></div>
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
+        <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all w-full sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                <div class="flex justify-between items-center gap-2 mb-4">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">
+                        <i class="fas fa-cog mr-2 text-red-600"></i>Configure: <span id="settings-device-name" class="text-red-600"></span>
+                    </h3>
+                    <button onclick="closeSettingsModal()" class="text-gray-400 hover:text-gray-500 p-1">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <input type="hidden" id="settings-mac">
+                <div class="space-y-4">
+                    <div>
+                        <label for="settings-refresh-min" class="block text-sm font-medium text-gray-700">Update Interval</label>
+                        <select id="settings-refresh-min" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-red-500 focus:border-red-500">
+                            <option value="15">15 minutes</option>
+                            <option value="30">30 minutes</option>
+                            <option value="60">1 hour</option>
+                            <option value="120">2 hours</option>
+                            <option value="180">3 hours</option>
+                            <option value="360">6 hours</option>
+                            <option value="720">12 hours</option>
+                            <option value="1440">24 hours</option>
+                        </select>
+                        <p class="mt-1 text-xs text-gray-500">Synced to exact clock boundaries (e.g. :00, :30). Screen only refreshes if data changed.</p>
+                    </div>
+                    <div>
+                        <label for="settings-low-bat" class="block text-sm font-medium text-gray-700">Low Battery Red Threshold (%)</label>
+                        <input type="number" id="settings-low-bat" min="5" max="50" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-red-500 focus:border-red-500">
+                    </div>
+                    <div>
+                        <label for="settings-door-min" class="block text-sm font-medium text-gray-700">Door Left Open Alert (minutes)</label>
+                        <input type="number" id="settings-door-min" min="1" max="240" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-red-500 focus:border-red-500">
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                <button type="button" onclick="submitSettings()" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-sm font-medium text-white hover:bg-red-700 focus:outline-none sm:ml-3 sm:w-auto">
+                    Save
+                </button>
+                <button type="button" onclick="closeSettingsModal()" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="delete-modal" class="hidden fixed z-50 inset-0 overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" onclick="closeDeleteModal()"></div>
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
+        <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all w-full sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                <div class="sm:flex sm:items-start">
+                    <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
+                        <i class="fas fa-exclamation-triangle text-red-600"></i>
+                    </div>
+                    <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900">Delete e-Ink Display</h3>
+                        <div class="mt-2">
+                            <p class="text-sm text-gray-500">
+                                Are you sure you want to remove <strong id="delete-device-name" class="text-gray-900"></strong>? You can re-pair it anytime by pressing its button once.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                <button type="button" onclick="confirmDeleteDisplay()" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-sm font-medium text-white hover:bg-red-700 focus:outline-none sm:ml-3 sm:w-auto">
+                    Delete
+                </button>
+                <button type="button" onclick="closeDeleteModal()" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto">
+                    Cancel
+                </button>
             </div>
         </div>
     </div>

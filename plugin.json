@@ -3,7 +3,7 @@
     "plugin_id": "d0bd5e60-4722-4c47-a7ff-000244a8be4d",
     "module": "plugins.eink_display.plugin",
     "enabled": true,
-    "version": "1.0.0",
+    "version": "1.1.0",
     "plugin_api_version": 1,
     "devices": [
         {
@@ -23,11 +23,12 @@
     "options": {},
     "metadata": {
         "author": "Mathimix",
-        "license": "MIT"
+        "license": "MIT",
+        "source_repo": "https://github.com/Mathimix7/HueMixLink-EInkDisplay"
     },
     "home_box": {
         "name": "e-Ink Displays",
-        "description": "Manage 7.5\" e-Ink display devices",
+        "description": "Manage e-Ink display devices",
         "icon": "fa-tablet-screen-button",
         "color": "#dc2626",
         "link": "/plugins/eink"

@@ -39,3 +39,9 @@ constexpr int EPD_DC_PIN   = 17;
 constexpr int EPD_BUSY_PIN = 4;
 constexpr int EPD_PWR_PIN  = 25;
 #endif
+
+// Physical button (active-HIGH, same wiring as all other HueMix-Link devices)
+// Single press: Pair (1x HELLO when unpaired) / Force refresh (when paired)
+// Double press: OTA mode (stays awake 30s)
+// Long press (5s): Factory reset
+constexpr int PIN_RESET = 14;

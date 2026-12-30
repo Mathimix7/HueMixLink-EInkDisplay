@@ -57,11 +57,14 @@ public:
         SPI.begin(_sck, -1, _mosi, _cs);
         _spiSettings = SPISettings(4000000, MSBFIRST, SPI_MODE0);
 
-        initPanel();
         return true;
     }
 
     void initPanel() {
+        if (_pwr >= 0) {
+            digitalWrite(_pwr, HIGH);
+            delay(50);
+        }
         reset();
         Serial.printf("[EPD] BUSY after reset: %d\n", digitalRead(_busy));
 
@@ -175,12 +178,12 @@ public:
 
         Serial.println("[EPD] Power ON (0x04)...");
         sendCommand(0x04);
-        if (!waitBusy("PowerOn", 10000)) return false;
+        if (!waitBusy("PowerOn", 15000)) return false;
 
         Serial.println("[EPD] Display refresh (0x12)...");
         sendCommand(0x12);
         delay(100);
-        return waitBusy("Refresh", 30000);
+        return waitBusy("Refresh", 95000);
     }
 
     bool clear() {
@@ -191,11 +194,15 @@ public:
     void sleep() {
         Serial.println("[EPD] Power OFF (0x02) & Deep Sleep (0x07)...");
         sendCommand(0x02);
-        waitBusy("PowerOff", 10000);
+        waitBusy("PowerOff", 15000);
 
         sendCommand(0x07);
         sendData(0xA5);
         delay(200);
+
+        if (_pwr >= 0) {
+            digitalWrite(_pwr, LOW);
+        }
     }
 
 private:
